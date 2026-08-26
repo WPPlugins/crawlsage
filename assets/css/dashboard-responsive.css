@@ -1,0 +1,33 @@
+.crawlsage-app-shell,
+.crawlsage-app-shell * { box-sizing: border-box; }
+.crawlsage-main-canvas { min-width: 0; max-width: 100%; }
+@media (max-width: 1200px) {
+	.crawlsage-dashboard-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+	.crawlsage-dashboard-scope { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+	.crawlsage-dashboard-pipeline { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+}
+@media (max-width: 782px) {
+	.crawlsage-app-shell { width:100% !important; max-width:100% !important; margin:0 !important; border-radius:0; }
+	.crawlsage-global-header, .crawlsage-context-toolbar { padding:10px 12px !important; align-items:flex-start; }
+	.crawlsage-global-header > *, .crawlsage-header-metrics-group, .crawlsage-header-actions-group, .crawlsage-toolbar-controls { width:100%; }
+	.crawlsage-header-metrics-group, .crawlsage-header-actions-group { flex-wrap:wrap; gap:6px; }
+	.crawlsage-header-pill { font-size:11px; flex:1 1 auto; min-width:0; }
+	.crawlsage-main-canvas { padding:12px !important; gap:12px !important; }
+	.crawlsage-dashboard-kpis, .crawlsage-dashboard-scope, .crawlsage-dashboard-pipeline, .crawlsage-dashboard-impact { grid-template-columns:repeat(2, minmax(0, 1fr)) !important; }
+	.crawlsage-dashboard-pipeline > .cs-card { min-width:0; }
+	.crawlsage-dashboard-recommendations { grid-template-columns:1fr !important; }
+}
+@media (max-width: 480px) {
+	.crawlsage-dashboard-kpis, .crawlsage-dashboard-scope, .crawlsage-dashboard-pipeline { grid-template-columns:1fr !important; }
+	.crawlsage-dashboard-impact { grid-template-columns:repeat(2, minmax(0, 1fr)) !important; }
+	.crawlsage-header-logo { font-size:13px; }
+	.crawlsage-header-pill { flex-basis:100%; }
+	.crawlsage-context-toolbar { flex-wrap:wrap; }
+	.crawlsage-breadcrumbs { width:100%; }
+}
+@media (max-width: 782px) {
+	.crawlsage-recommendation-item { flex-direction:column !important; align-items:stretch !important; }
+	.crawlsage-recommendation-item > div { width:100%; min-width:0; }
+	.crawlsage-recommendation-item > a { align-self:flex-end; }
+	.crawlsage-recommendation-target { white-space:normal !important; overflow:visible !important; text-overflow:clip !important; word-break:break-word; line-height:1.35; }
+}

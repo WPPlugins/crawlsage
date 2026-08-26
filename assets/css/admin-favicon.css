@@ -1,0 +1,18 @@
+/* WordPress Admin Sidebar Menu Icon Styling - Pure White Icon */
+#adminmenu .toplevel_page_crawlsage .wp-menu-image img {
+	width: 20px !important;
+	height: 20px !important;
+	max-width: 20px !important;
+	max-height: 20px !important;
+	object-fit: contain !important;
+	padding: 7px 0 0 0 !important;
+	filter: brightness(0) invert(1) !important;
+	opacity: 0.85;
+}
+#adminmenu .toplevel_page_crawlsage:hover .wp-menu-image img,
+#adminmenu .toplevel_page_crawlsage.wp-has-current-submenu .wp-menu-image img,
+#adminmenu .toplevel_page_crawlsage.current .wp-menu-image img,
+#adminmenu .toplevel_page_crawlsage.current a .wp-menu-image img {
+	filter: brightness(0) invert(1) !important;
+	opacity: 1 !important;
+}

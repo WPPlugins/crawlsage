@@ -1,0 +1,63 @@
+/**
+ * CrawlSage Design System Tokens
+ * Enterprise SaaS Design Tokens (Slate / Indigo Palette)
+ */
+:root {
+	/* Neutral Slate Scale */
+	--cs-slate-50:  #f8fafc;
+	--cs-slate-100: #f1f5f9;
+	--cs-slate-200: #e2e8f0;
+	--cs-slate-300: #cbd5e1;
+	--cs-slate-400: #94a3b8;
+	--cs-slate-500: #64748b;
+	--cs-slate-600: #475569;
+	--cs-slate-700: #334155;
+	--cs-slate-800: #1e293b;
+	--cs-slate-900: #0f172a;
+	--cs-slate-950: #020617;
+
+	/* Brand Accent Scale (Indigo) */
+	--cs-brand-50:  #eef2ff;
+	--cs-brand-100: #e0e7ff;
+	--cs-brand-500: #6366f1;
+	--cs-brand-600: #4f46e5;
+	--cs-brand-700: #4338ca;
+
+	/* Semantic Status Fills & Text */
+	--cs-success-bg:     #f0fdf4;
+	--cs-success-border: #dcfce7;
+	--cs-success-text:   #15803d;
+
+	--cs-warning-bg:     #fffbeb;
+	--cs-warning-border: #fef3c7;
+	--cs-warning-text:   #b45309;
+
+	--cs-danger-bg:      #fef2f2;
+	--cs-danger-border:  #fee2e2;
+	--cs-danger-text:    #b91c1c;
+
+	--cs-info-bg:        #f0f9ff;
+	--cs-info-border:    #e0f2fe;
+	--cs-info-text:      #0369a1;
+
+	/* Component Surface Tokens */
+	--cs-bg-canvas:      #f8fafc;
+	--cs-bg-surface:     #ffffff;
+	--cs-border-subtle:  #e2e8f0;
+	--cs-border-strong:  #cbd5e1;
+	--cs-text-primary:   #0f172a;
+	--cs-text-body:      #334155;
+	--cs-text-muted:     #64748b;
+
+	/* Legacy variable aliases for backward compatibility */
+	--crawlsage-primary:        #4f46e5;
+	--crawlsage-primary-strong: #4338ca;
+	--crawlsage-success:        #15803d;
+	--crawlsage-warning:        #b45309;
+	--crawlsage-danger:         #b91c1c;
+	--crawlsage-bg:             #f8fafc;
+	--crawlsage-surface:        #ffffff;
+	--crawlsage-border:         #e2e8f0;
+	--crawlsage-text:           #0f172a;
+	--crawlsage-muted:          #64748b;
+}
