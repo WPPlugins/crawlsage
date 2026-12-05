@@ -68,7 +68,7 @@ class Onboarding_Manager {
 		if ( \CrawlSage\Shared\Onboarding_States::DISCOVERING === $state ) {
 			try {
 				$discovery = new \CrawlSage\Discovery\Discovery_Service();
-				$discovery->discover_content_urls();
+				$discovery->run_discovery();
 				// Immediately transition to READY on discovery complete.
 				self::transition_to( \CrawlSage\Shared\Onboarding_States::READY );
 			} catch ( \Throwable $e ) {

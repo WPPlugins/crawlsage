@@ -381,16 +381,13 @@ class REST_Controller
 	 */
 	public function can_apply_fix(\WP_REST_Request $request)
 	{
-		$sig_auth = \CrawlSage\API\Auth::verify_signature($request);
-		if (true === $sig_auth) {
-			return true;
-		}
-
+		// Admin first: dashboard requests are never signed, so checking the
+		// signature first would log a failure on every admin action.
 		if (current_user_can('manage_options')) {
 			return true;
 		}
 
-		return $sig_auth;
+		return \CrawlSage\API\Auth::verify_signature($request);
 	}
 
 	/**
@@ -559,12 +556,11 @@ class REST_Controller
 	 */
 	public function can_manage_audits(\WP_REST_Request $request): bool
 	{
-		$sig_auth = \CrawlSage\API\Auth::verify_signature($request);
-		if (true === $sig_auth) {
+		if (current_user_can('manage_options')) {
 			return true;
 		}
 
-		return current_user_can('manage_options');
+		return true === \CrawlSage\API\Auth::verify_signature($request);
 	}
 
 	/**
@@ -1958,30 +1954,54 @@ class REST_Controller
 				} elseif ('' === (string) $old_schema) {
 					$old_schema = '';
 				}
+				$schema_existed = metadata_exists('post', $cid, '_crawlsage_schema_markup');
 				if (false === update_post_meta($cid, '_crawlsage_schema_markup', $normalized_schema)) {
 					$last_error_msg = __('Schema markup could not be stored.', 'crawlsage');
 					$repo->transition_recommendation_status($id, 'deploying', 'approved');
 					continue;
 				}
 
-				// Manually record deployment fix record
+				// Manually record deployment fix record. Keys follow the column order
+				// insert_fix() formats by position; rollback_data matches Fix_Engine.
 				$fix_repo = new \CrawlSage\Deployment\Fix_Repository();
-				$fix_repo->save(
-					array(
-						'fix_id' => $fix_id,
-						'issue_id' => $id,
-						'url' => get_permalink($cid),
-						'target_type' => $ctype,
-						'target_id' => $cid,
-						'fix_type' => 'schema_markup',
-						'field_name' => '_crawlsage_schema_markup',
-						'before_value' => $old_schema,
-						'after_value' => $normalized_schema,
-						'status' => 'applied',
-						'rollback_data' => $old_schema,
-						'applied_at' => current_time('mysql', true),
-					)
+				$schema_url = (string) get_permalink($cid);
+				$now = current_time('mysql', true);
+				$schema_row = array(
+					'fix_id' => $fix_id,
+					'issue_id' => $id,
+					'url' => $schema_url,
+					'url_hash' => '',
+					'target_type' => 'post',
+					'target_subtype' => (string) $ctype,
+					'target_id' => $cid,
+					'fix_type' => 'schema_markup',
+					'field_name' => '_crawlsage_schema_markup',
+					'adapter' => 'crawlsage',
+					'before_value' => (string) $old_schema,
+					'after_value' => $normalized_schema,
+					'status' => 'applied',
+					'error_message' => '',
+					'rollback_data' => wp_json_encode(
+						array(
+							'fix_id' => $fix_id,
+							'fix_type' => 'schema_markup',
+							'old_value' => (string) $old_schema,
+							'existed' => $schema_existed,
+							'meta_key' => '_crawlsage_schema_markup',
+							'adapter' => 'crawlsage',
+							'write_mode' => 'meta',
+						)
+					),
+					'applied_at' => $now,
+					'created_at' => $now,
+					'updated_at' => $now,
 				);
+				if (is_array($fix_repo->find_by_fix_id($fix_id))) {
+					unset($schema_row['created_at']);
+					$fix_repo->update_fix_by_id($fix_id, $schema_row);
+				} else {
+					$fix_repo->insert_fix($schema_row);
+				}
 				$success = true;
 			} else {
 				// Fallback mockup deploy success for headings / links (Phase 3)

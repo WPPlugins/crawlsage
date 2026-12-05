@@ -5,7 +5,7 @@ jQuery(document).ready(function($) {
 			e.preventDefault();
 			$('#crawlsage-palette-overlay').toggle();
 			if ($('#crawlsage-palette-overlay').is(':visible')) {
-				$('#crawlsage-palette-input').focus();
+				$('#crawlsage-palette-input').trigger('focus');
 			}
 		}
 		if (e.key === 'Escape') {

@@ -91,6 +91,7 @@ class Plugin {
 		add_action( 'plugins_loaded', array( $this, 'maybe_upgrade' ) );
 		add_action( 'crawlsage_cleanup_logs', array( '\CrawlSage\Shared\Logger', 'cleanup_retention' ) );
 		add_action( 'rest_api_init', array( $this->rest_controller, 'register_routes' ) );
+		add_filter( 'rest_pre_dispatch', array( $this, 'refresh_jwt_before_rest_request' ), 10, 3 );
 		add_filter( 'pre_get_document_title', array( $this, 'filter_native_document_title' ), 999999 );
 		add_filter( 'rank_math/frontend/title', array( $this, 'filter_native_document_title' ), 999999 );
 		add_filter( 'rank_math/paper/title', array( $this, 'filter_native_document_title' ), 999999 );
@@ -129,6 +130,25 @@ class Plugin {
 
 		$this->discovery_scheduler->register_hooks();
 		$this->automation_hooks->register_hooks();
+	}
+
+	/**
+	 * Refresh an expiring CrawlSage access token before the plugin's own REST
+	 * routes run. admin_init does not fire for REST requests, and dashboard
+	 * actions (start audit, deploy, rollback) call the CrawlSage API from there.
+	 * Runs after REST authentication, so the current user is known; the refresh
+	 * itself is admin-only, locked and backed off.
+	 *
+	 * @param mixed            $result  Response to replace the requested version with.
+	 * @param \WP_REST_Server  $server  Server instance.
+	 * @param \WP_REST_Request $request Request used to generate the response.
+	 * @return mixed
+	 */
+	public function refresh_jwt_before_rest_request( $result, $server, $request ) {
+		if ( null === $result && $request instanceof \WP_REST_Request && 0 === strpos( (string) $request->get_route(), '/crawlsage/v1/' ) ) {
+			$this->admin->maybe_refresh_jwt();
+		}
+		return $result;
 	}
 
 	/**
@@ -180,7 +200,9 @@ class Plugin {
 	 * @return void
 	 */
 	public function render_native_meta_description(): void {
-		if ( is_admin() ) {
+		// Yoast and Rank Math print the description themselves; the
+		// wpseo_metadesc / rank_math description filters pass ours through.
+		if ( ! $this->native_metadata_is_active() ) {
 			return;
 		}
 
@@ -202,7 +224,7 @@ class Plugin {
 	 * @return void
 	 */
 	public function render_native_focus_keyword(): void {
-		if ( is_admin() ) {
+		if ( ! $this->native_metadata_is_active() ) {
 			return;
 		}
 

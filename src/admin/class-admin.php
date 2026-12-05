@@ -951,6 +951,7 @@ class Admin {
 		$categories_stats = $stats_helper->get_categories_stats();
 		wp_send_json_success(
 			array(
+				/* translators: %d: number of URLs processed during discovery. */
 				'message'                 => sprintf( __( 'Discovery completed. %d URLs processed.', 'crawlsage' ), (int) $processed ),
 				'processed'               => (int) $processed,
 				'total_urls_discovered'   => $repo->count_urls(),
@@ -1000,7 +1001,7 @@ class Admin {
 	 * @return void
 	 */
 	public function maybe_refresh_jwt(): void {
-		if ( ! get_option( 'crawlsage_connected' ) ) {
+		if ( ! current_user_can( 'manage_options' ) || ! get_option( 'crawlsage_connected' ) ) {
 			return;
 		}
 
@@ -1008,6 +1009,35 @@ class Admin {
 			return;
 		}
 
+		// admin_init fires on every admin page, admin-ajax call and heartbeat.
+		// Allow one refresh at a time and at most one attempt per 5 minutes, so
+		// concurrent requests can't race a rotating refresh token and a failing
+		// endpoint doesn't add a blocking HTTP call to every admin request.
+		$backoff_key = 'crawlsage_jwt_refresh_backoff';
+		$lock_key    = 'crawlsage_jwt_refresh_lock';
+		if ( get_transient( $backoff_key ) || get_transient( $lock_key ) ) {
+			return;
+		}
+		set_transient( $lock_key, 1, MINUTE_IN_SECONDS );
+		set_transient( $backoff_key, 1, 5 * MINUTE_IN_SECONDS );
+
+		try {
+			$this->refresh_jwt();
+		} finally {
+			delete_transient( $lock_key );
+		}
+
+		if ( ! \CrawlSage\Shared\Token_Vault::is_expired() ) {
+			delete_transient( $backoff_key );
+		}
+	}
+
+	/**
+	 * Exchange the stored refresh token for a new access token.
+	 *
+	 * @return void
+	 */
+	private function refresh_jwt(): void {
 		$refresh_token = \CrawlSage\Shared\Token_Vault::get_refresh_token();
 			if ( empty( $refresh_token ) ) {
 				\CrawlSage\Shared\Onboarding_Manager::transition_to( \CrawlSage\Shared\Onboarding_States::LOGIN_REQUIRED );

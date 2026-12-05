@@ -33,7 +33,7 @@
 				return;
 			}
 			if (!$button.data('default-text')) {
-				$button.data('default-text', $.trim($button.text()));
+				$button.data('default-text', $button.text().trim());
 			}
 			$button.prop('disabled', true).addClass('is-loading').text(loadingText);
 		}
@@ -43,7 +43,7 @@
 				return;
 			}
 			var defaultText = $button.data('default-text');
-			$button.prop('disabled', false).removeClass('is-loading').text(defaultText || $.trim($button.text()));
+			$button.prop('disabled', false).removeClass('is-loading').text(defaultText || $button.text().trim());
 		}
 
 		function copyToClipboard(value) {

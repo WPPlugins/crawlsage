@@ -362,10 +362,10 @@ class Fix_Engine {
 		if ( ! is_array( $row ) ) {
 			$page_url  = sanitize_text_field( (string) ( $payload['page_url'] ?? $payload['url'] ?? '' ) );
 			$field     = sanitize_text_field( (string) ( $payload['field'] ?? $payload['fix_type'] ?? '' ) );
-			$old_value = (string) ( $payload['old_value'] ?? $payload['before_value'] ?? '' );
+			$old_value = sanitize_text_field( (string) ( $payload['old_value'] ?? $payload['before_value'] ?? '' ) );
 			$post_id   = ! empty( $page_url ) ? url_to_postid( $page_url ) : absint( $payload['target_id'] ?? 0 );
 
-			if ( $post_id > 0 && '' !== $field ) {
+			if ( $post_id > 0 && '' !== $field && get_post( $post_id ) ) {
 				$fix_type = strtolower( $field );
 				if ( in_array( $fix_type, array( 'seo_title', 'title', 'meta_title' ), true ) ) {
 					$fix_type = 'meta_title';
@@ -379,14 +379,16 @@ class Fix_Engine {
 
 				$adapters      = array( 'rank_math', 'yoast', 'crawlsage' );
 				$old_val_lower = strtolower( trim( $old_value ) );
-				$is_empty      = ( '' === $old_val_lower || 'not set' === $old_val_lower || false !== strpos( $old_val_lower, 'missing' ) || false !== strpos( $old_val_lower, 'not set' ) );
+				// Exact audit placeholders only; real values such as "Missing Persons Guide" must be restored.
+				$is_empty = in_array( $old_val_lower, array( '', 'missing', 'not set', 'none', 'n/a', 'missing or invalid' ), true );
 
 				foreach ( $adapters as $adapter ) {
 					$meta_key = $this->resolve_meta_key_by_adapter( $adapter, 'post', $fix_type );
 					if ( '' !== $meta_key ) {
 						if ( $is_empty ) {
 							delete_post_meta( $post_id, $meta_key );
-						} else {
+						} elseif ( 'crawlsage' === $adapter || metadata_exists( 'post', $post_id, $meta_key ) ) {
+							// Don't create Yoast / Rank Math keys a post never had.
 							update_post_meta( $post_id, $meta_key, $old_value );
 						}
 					}
@@ -1851,6 +1853,9 @@ class Fix_Engine {
 		}
 		if ( 'image_alt_text' === $fix_type ) {
 			return '_wp_attachment_image_alt';
+		}
+		if ( 'schema_markup' === $fix_type ) {
+			return '_crawlsage_schema_markup';
 		}
 
 		return '';

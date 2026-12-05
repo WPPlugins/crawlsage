@@ -3,7 +3,7 @@
  * Plugin Name: CrawlSage
  * Plugin URI: https://crawlsage.com
  * Description: Connect WordPress to CrawlSage for SEO audits, AI-powered recommendations, supported optimization deployment, verification, and rollback.
- * Version: 1.0.0
+ * Version: 1.0.1
  * Author: NGOFeed
  * Author URI: https://ngofeed.com
  * License: GPLv2 or later
@@ -73,7 +73,7 @@ if ( ! defined( 'CRAWLSAGE_VERSION' ) ) {
 	if ( ! defined( 'CRAWLSAGE_ENV' ) ) {
 		define( 'CRAWLSAGE_ENV', 'production' );
 	}
-	define( 'CRAWLSAGE_VERSION', '1.0.0' );
+	define( 'CRAWLSAGE_VERSION', '1.0.1' );
 }
 
 if ( ! defined( 'CRAWLSAGE_FILE' ) ) {

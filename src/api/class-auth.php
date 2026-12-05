@@ -92,7 +92,9 @@ class Auth {
 			$log_method  = self::sanitize_log_value( $method, 16 );
 			$log_path    = self::sanitize_log_value( $path, 200 );
 			$log_site_id = self::sanitize_log_value( $site_id, 64 );
-			\CrawlSage\Shared\Logger::log( 'signature_fail', sprintf( 'method=%s | path=%s | site_id=%s', $log_method, $log_path, $log_site_id ), array(), \CrawlSage\Shared\Logger::LEVEL_ERROR );
+			if ( self::auth_failure_log_allowed() ) {
+				\CrawlSage\Shared\Logger::log( 'signature_fail', sprintf( 'method=%s | path=%s | site_id=%s', $log_method, $log_path, $log_site_id ), array(), \CrawlSage\Shared\Logger::LEVEL_ERROR );
+			}
 			self::log_invalid_signature( \CrawlSage\Shared\Error_Codes::INVALID_SIGNATURE, $request, $headers, $payload, $signature, $expected, (int) $timestamp_validation['time_delta'] );
 			return self::unauthorized_error( \CrawlSage\Shared\Error_Codes::INVALID_SIGNATURE );
 		}
@@ -207,12 +209,21 @@ class Auth {
 	 * @return void
 	 */
 	private static function log_invalid_signature( string $reason, \WP_REST_Request $request, array $headers, string $payload, string $received_signature, string $expected_signature, ?int $time_delta = null ): void {
+		$debug_enabled = self::is_debug_enabled();
+
+		// No CrawlSage headers at all is anonymous traffic, not a signing attempt.
+		if ( \CrawlSage\Shared\Error_Codes::MISSING_HEADERS === $reason && ! $debug_enabled ) {
+			return;
+		}
+		if ( ! self::auth_failure_log_allowed() ) {
+			return;
+		}
+
 		$request_site_id = self::get_header( $headers, array( 'x-crawlsage-site-id', 'x-crawlsage-siteid' ) );
 		$timestamp       = self::get_header( $headers, array( 'x-crawlsage-timestamp' ) );
 		$method          = strtoupper( (string) $request->get_method() );
 		$path            = self::resolve_request_path( $request );
 		$body            = ( new \CrawlSage\API\Auth_Verifier() )->get_raw_body( $request );
-		$debug_enabled   = defined( 'WP_DEBUG' ) && WP_DEBUG && defined( 'CRAWLSAGE_DEBUG' ) && CRAWLSAGE_DEBUG;
 		$header_names    = array();
 		foreach ( array_keys( $headers ) as $header_name ) {
 			$header_names[] = self::sanitize_log_value( $header_name, 64 );
@@ -246,6 +257,30 @@ class Auth {
 		}
 
 		\CrawlSage\Shared\Logger::log( 'invalid_signature', 'HMAC verification failed', $context, \CrawlSage\Shared\Logger::LEVEL_ERROR );
+	}
+
+	/**
+	 * Whether verbose CrawlSage debugging is enabled.
+	 *
+	 * @return bool
+	 */
+	private static function is_debug_enabled(): bool {
+		return defined( 'WP_DEBUG' ) && WP_DEBUG && defined( 'CRAWLSAGE_DEBUG' ) && CRAWLSAGE_DEBUG;
+	}
+
+	/**
+	 * Cap auth-failure log rows so unauthenticated traffic cannot flood the log table.
+	 *
+	 * @return bool
+	 */
+	private static function auth_failure_log_allowed(): bool {
+		$key   = 'crawlsage_auth_fail_log_count';
+		$count = (int) get_transient( $key );
+		if ( $count >= 20 ) {
+			return false;
+		}
+		set_transient( $key, $count + 1, MINUTE_IN_SECONDS );
+		return true;
 	}
 
 	/**

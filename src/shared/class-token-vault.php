@@ -184,6 +184,7 @@ class Token_Vault {
 	/**
 	 * Verify if active access token is expired or expiring soon.
 	 *
+	 * @phpstan-impure
 	 * @return bool
 	 */
 	public static function is_expired(): bool {

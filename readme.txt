@@ -2,9 +2,9 @@
 Contributors: ngofeed
 Tags: seo, technical seo, seo audit, metadata, wordpress seo
 Requires at least: 6.0
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -256,6 +256,17 @@ CrawlSage custom tables are retained by default unless **Delete CrawlSage data o
 
 == Changelog ==
 
+= 1.0.1 =
+
+* Tested with WordPress 7.2.
+* Fixed: deploying a schema (structured data) recommendation could stop with an error and could not be rolled back.
+* Fixed: content discovery now runs automatically right after connecting your site.
+* Fixed: with Yoast SEO or Rank Math active, pages no longer output a second meta description or keywords tag.
+* Fixed: rolling back a change now restores your original text even when it contains words like "missing", and only updates SEO plugin fields that already existed.
+* Improved: the CrawlSage connection renews itself more reliably and no longer slows down admin pages when renewal is temporarily unavailable.
+* Improved: unauthenticated requests no longer fill the CrawlSage system log.
+* Improved: compatibility with the jQuery Migrate version included in WordPress 7.2.
+
 = 1.0.0 =
 
 * Initial WordPress.org release of CrawlSage.
@@ -268,6 +279,10 @@ CrawlSage custom tables are retained by default unless **Delete CrawlSage data o
 * Added diagnostics and connection health information.
 
 == Upgrade Notice ==
+
+= 1.0.1 =
+
+WordPress 7.2 compatibility and bug fixes for schema deployment, rollback and Yoast/Rank Math meta tags. If CrawlSage asks you to reconnect after updating, reconnect once from the CrawlSage dashboard.
 
 = 1.0.0 =
 
